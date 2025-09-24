@@ -5,7 +5,7 @@ public class WordEntry {
     private final String hint;
 
     public WordEntry(String word, String hint) {
-        this.word = word;
+        this.word = word.toLowerCase();
         this.hint = hint;
     }
 
