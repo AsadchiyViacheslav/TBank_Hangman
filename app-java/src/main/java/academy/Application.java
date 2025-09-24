@@ -66,6 +66,7 @@ public class Application implements Runnable {
                 .orElse("Unknown answer");
             System.out.println(result);
         } else {
+            System.out.println("Interactive mode");
             LOGGER.atInfo().log("Interactive mode enabled");
         }
     }
