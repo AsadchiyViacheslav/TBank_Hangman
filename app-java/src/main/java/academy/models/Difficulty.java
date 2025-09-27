@@ -1,9 +1,9 @@
 package academy.models;
 
 public enum Difficulty {
-    EASY(10),
-    MEDIUM(8),
-    HARD(6);
+    EASY(8),
+    MEDIUM(6),
+    HARD(4);
 
     private final int attempts;
 
