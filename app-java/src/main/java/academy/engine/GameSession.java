@@ -1,65 +1,82 @@
 package academy.engine;
 
-import academy.models.Difficulty;
+import academy.models.GuessResult;
 import academy.models.WordEntry;
+import lombok.Getter;
+
 import java.util.HashSet;
 import java.util.Set;
 
+@Getter
 public class GameSession {
-    private final WordEntry wordEntry;
-    private final Difficulty difficulty;
-    private final Set<Character> guessedLetters = new HashSet<>();
-    private int mistakes = 0;
+    private final WordEntry answer;
+    private final Set<Character> guessedLetters;
+    private final int maxAttempts;
+    private int mistakes;
 
-    public GameSession(WordEntry wordEntry, Difficulty difficulty) {
-        this.wordEntry = wordEntry;
-        this.difficulty = difficulty;
+    public GameSession(WordEntry answer, int maxAttempts) {
+        this.answer = answer;
+        this.maxAttempts = maxAttempts;
+        this.guessedLetters = new HashSet<>();
+        this.mistakes = 0;
     }
 
-    public boolean guess(char c) {
-        c = Character.toLowerCase(c);
-        if (wordEntry.getWord().indexOf(c) >= 0) {
-            guessedLetters.add(c);
-            return true;
-        } else {
-            mistakes++;
-            return false;
+    public GuessResult guess(char letter) {
+        char lowerLetter = Character.toLowerCase(letter);
+
+        if (guessedLetters.contains(lowerLetter)) {
+            return new GuessResult(false, getCurrentWordState(),
+                "Буква '" + letter + "' уже была введена!", isFinished(), isWon());
         }
+
+        guessedLetters.add(lowerLetter);
+        boolean isCorrect = answer.getWord().contains(String.valueOf(lowerLetter));
+
+        if (!isCorrect) {
+            mistakes++;
+        }
+
+        String message = isCorrect ?
+            "Правильно! Буква '" + letter + "' есть в слове." :
+            "Неправильно! Буквы '" + letter + "' нет в слове.";
+
+        return new GuessResult(isCorrect, getCurrentWordState(), message, isFinished(), isWon());
     }
 
-    public String getMaskedWord() {
-        StringBuilder sb = new StringBuilder();
-        for (char ch : wordEntry.getWord().toCharArray()) {
-            if (guessedLetters.contains(ch)) {
-                sb.append(ch);
+    public String getCurrentWordState() {
+        StringBuilder result = new StringBuilder();
+        for (char c : answer.getWord().toCharArray()) {
+            if (guessedLetters.contains(c)) {
+                result.append(c);
             } else {
-                sb.append("*");
+                result.append('*');
             }
         }
-        return sb.toString();
+        return result.toString();
+    }
+
+    public boolean isFinished() {
+        return isWon() || isLost();
     }
 
     public boolean isWon() {
-        return !getMaskedWord().contains("*");
+        return answer.getWord().chars()
+            .allMatch(c -> guessedLetters.contains((char) c));
     }
 
     public boolean isLost() {
-        return mistakes >= difficulty.getAttempts();
+        return mistakes >= maxAttempts;
     }
 
-    public int getMistakes() {
-        return mistakes;
+    public String getHangmanState() {
+        return HangmanState.getHangmanArt(mistakes, maxAttempts);
     }
 
     public int getRemainingAttempts() {
-        return difficulty.getAttempts() - mistakes;
+        return Math.max(0, maxAttempts - mistakes);
     }
 
-    public WordEntry getWordEntry() {
-        return wordEntry;
-    }
-
-    public Difficulty getDifficulty() {
-        return difficulty;
+    public String getHint() {
+        return answer.getHint();
     }
 }
