@@ -3,89 +3,56 @@ package academy.engine;
 import academy.models.Category;
 import academy.models.Difficulty;
 import academy.models.WordEntry;
-import org.yaml.snakeyaml.Yaml;
-import java.io.FileInputStream;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+
+import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
 
 public class WordsLoader {
-    private static final String DEFAULT_RESOURCE = "words.yml";
+    private static final ObjectMapper YAML_MAPPER = new ObjectMapper(new YAMLFactory());
+    private static final String WORDS_FILE = "/words.yml";
 
-    public static Map<Category, Map<Difficulty, List<WordEntry>>> load(String path) {
-        try (InputStream inputStream = getInputStream(path)) {
+    public Map<Category, Map<Difficulty, List<WordEntry>>> loadWords() {
+        try (InputStream inputStream = getClass().getResourceAsStream(WORDS_FILE)) {
             if (inputStream == null) {
-                throw new RuntimeException("Файл словаря не найден: " + (path == null ? DEFAULT_RESOURCE : path));
+                throw new IllegalStateException("Файл со словами не найден, путь: " + WORDS_FILE);
             }
 
-            Yaml yaml = new Yaml();
-            Map<String, Object> rawData = yaml.load(inputStream);
-
-            if (rawData == null || rawData.isEmpty()) {
-                throw new RuntimeException("Словарь пустой или имеет неверный формат");
-            }
-
-            Map<Category, Map<Difficulty, List<WordEntry>>> dictionary = new HashMap<>();
-
-            for (Map.Entry<String, Object> catEntry : rawData.entrySet()) {
-                Category category;
-                try {
-                    category = Category.valueOf(catEntry.getKey());
-                } catch (IllegalArgumentException e) {
-                    throw new RuntimeException("Неизвестная категория: " + catEntry.getKey());
-                }
-
-                Map<String, List<Map<String, String>>> diffMap;
-                try {
-                    diffMap = (Map<String, List<Map<String, String>>>) catEntry.getValue();
-                } catch (ClassCastException e) {
-                    throw new RuntimeException("Некорректный формат данных для категории: " + catEntry.getKey());
-                }
-
-                Map<Difficulty, List<WordEntry>> wordsByDiff = new HashMap<>();
-                for (Map.Entry<String, List<Map<String, String>>> diffEntry : diffMap.entrySet()) {
-                    Difficulty difficulty;
-                    try {
-                        difficulty = Difficulty.valueOf(diffEntry.getKey());
-                    } catch (IllegalArgumentException e) {
-                        throw new RuntimeException("Неизвестная сложность: " + diffEntry.getKey());
-                    }
-
-                    List<WordEntry> words = new ArrayList<>();
-                    for (Map<String, String> wordData : diffEntry.getValue()) {
-                        String word = wordData.get("word");
-                        String hint = wordData.get("hint");
-
-                        if (word == null || hint == null) {
-                            throw new RuntimeException("Отсутствует слово или подсказка для " +
-                                category + " / " + difficulty);
-                        }
-
-                        words.add(new WordEntry(word, hint));
-                    }
-                    wordsByDiff.put(difficulty, words);
-                }
-
-                dictionary.put(category, wordsByDiff);
-            }
-
-            return dictionary;
-        } catch (Exception e) {
-            throw new RuntimeException("Ошибка при загрузке словаря: " + e.getMessage(), e);
+            Map<String, Object> yamlData = YAML_MAPPER.readValue(inputStream, Map.class);
+            return parseWordsData(yamlData);
+        } catch (IOException e) {
+            throw new RuntimeException("Ошибка загрузки слов с файла: " + WORDS_FILE, e);
         }
     }
 
-    private static InputStream getInputStream(String path) {
-        try {
-            if (path != null) {
-                return new FileInputStream(path);
-            } else {
-                return WordsLoader.class.getClassLoader().getResourceAsStream(DEFAULT_RESOURCE);
+    private Map<Category, Map<Difficulty, List<WordEntry>>> parseWordsData(Map<String, Object> yamlData) {
+        Map<Category, Map<Difficulty, List<WordEntry>>> result = new EnumMap<>(Category.class);
+
+        for (Map.Entry<String, Object> categoryEntry : yamlData.entrySet()) {
+            Category category = Category.valueOf(categoryEntry.getKey());
+            Map<String, Object> difficultiesMap = (Map<String, Object>) categoryEntry.getValue();
+            Map<Difficulty, List<WordEntry>> difficultyMap = new EnumMap<>(Difficulty.class);
+
+            for (Map.Entry<String, Object> difficultyEntry : difficultiesMap.entrySet()) {
+                Difficulty difficulty = Difficulty.valueOf(difficultyEntry.getKey());
+                List<Map<String, String>> wordsList = (List<Map<String, String>>) difficultyEntry.getValue();
+                List<WordEntry> wordEntries = new ArrayList<>();
+
+                for (Map<String, String> wordData : wordsList) {
+                    String word = wordData.get("word");
+                    String hint = wordData.get("hint");
+                    wordEntries.add(new WordEntry(word, hint));
+                }
+
+                difficultyMap.put(difficulty, wordEntries);
             }
-        } catch (Exception e) {
-            return null;
+
+            result.put(category, difficultyMap);
         }
+
+        return result;
     }
 }
