@@ -3,10 +3,11 @@ package academy.ui;
 import academy.engine.GameSession;
 import academy.models.GuessResult;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 public class InteractiveUI implements UI {
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
 
 
     @Override
