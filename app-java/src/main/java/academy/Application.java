@@ -28,7 +28,7 @@ public class Application implements Runnable {
         paramLabel = "<word> <test_input>",
         description = "Два слова для тестового режима: загадываемое слово и пользовательский ввод"
     )
-    private String[] words;
+    String[] words;
 
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Application()).execute(args);
