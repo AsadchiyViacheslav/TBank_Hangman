@@ -14,18 +14,25 @@ public class WordSelector {
     private final Map<Category, Map<Difficulty, List<WordEntry>>> wordsData;
     private final Random random = new Random();
 
-    public WordEntry selectRandomWord() {
-        Category randomCategory = selectRandomCategory();
-        Difficulty randomDifficulty = selectRandomDifficulty();
-        return selectWord(randomCategory, randomDifficulty);
-    }
-
     public WordEntry selectWord(Category category, Difficulty difficulty) {
-        List<WordEntry> words = wordsData.get(category).get(difficulty);
-        if (words == null || words.isEmpty()) {
-            throw new IllegalStateException("No words found for category: " + category + ", difficulty: " + difficulty);
+        if (hasWords(category, difficulty)) {
+            List<WordEntry> words = wordsData.get(category).get(difficulty);
+            return words.get(random.nextInt(words.size()));
         }
-        return words.get(random.nextInt(words.size()));
+
+        // 10 попыток на выбор слова случайно
+        int tries = 0;
+        while (tries < 10) {
+            Category randomCategory = selectRandomCategory();
+            Difficulty randomDifficulty = selectRandomDifficulty();
+            if (hasWords(randomCategory, randomDifficulty)) {
+                List<WordEntry> words = wordsData.get(randomCategory).get(randomDifficulty);
+                return words.get(random.nextInt(words.size()));
+            }
+            tries++;
+        }
+
+        throw new IllegalStateException("Не удалось найти слова для игры.");
     }
 
     public Category selectRandomCategory() {
