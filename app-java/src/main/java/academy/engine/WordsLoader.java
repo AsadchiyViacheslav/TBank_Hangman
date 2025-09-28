@@ -29,30 +29,40 @@ public class WordsLoader {
     }
 
     private Map<Category, Map<Difficulty, List<WordEntry>>> parseWordsData(Map<String, Object> yamlData) {
-        Map<Category, Map<Difficulty, List<WordEntry>>> result = new EnumMap<>(Category.class);
+        try {
+            Map<Category, Map<Difficulty, List<WordEntry>>> result = new EnumMap<>(Category.class);
 
-        for (Map.Entry<String, Object> categoryEntry : yamlData.entrySet()) {
-            Category category = Category.valueOf(categoryEntry.getKey());
-            Map<String, Object> difficultiesMap = (Map<String, Object>) categoryEntry.getValue();
-            Map<Difficulty, List<WordEntry>> difficultyMap = new EnumMap<>(Difficulty.class);
+            for (Map.Entry<String, Object> categoryEntry : yamlData.entrySet()) {
+                Category category = Category.valueOf(categoryEntry.getKey());
+                Map<String, Object> difficultiesMap = (Map<String, Object>) categoryEntry.getValue();
+                Map<Difficulty, List<WordEntry>> difficultyMap = new EnumMap<>(Difficulty.class);
 
-            for (Map.Entry<String, Object> difficultyEntry : difficultiesMap.entrySet()) {
-                Difficulty difficulty = Difficulty.valueOf(difficultyEntry.getKey());
-                List<Map<String, String>> wordsList = (List<Map<String, String>>) difficultyEntry.getValue();
-                List<WordEntry> wordEntries = new ArrayList<>();
+                for (Map.Entry<String, Object> difficultyEntry : difficultiesMap.entrySet()) {
+                    Difficulty difficulty = Difficulty.valueOf(difficultyEntry.getKey());
+                    List<Map<String, String>> wordsList = (List<Map<String, String>>) difficultyEntry.getValue();
+                    List<WordEntry> wordEntries = new ArrayList<>();
 
-                for (Map<String, String> wordData : wordsList) {
-                    String word = wordData.get("word");
-                    String hint = wordData.get("hint");
-                    wordEntries.add(new WordEntry(word, hint));
+                    for (Map<String, String> wordData : wordsList) {
+                        String word = wordData.get("word");
+                        String hint = wordData.get("hint");
+                        if (word == null || hint == null) {
+                            throw new IllegalArgumentException(
+                                "Некорректный формат YAML: отсутствует 'word' или 'hint' для "
+                                    + category + "/" + difficulty
+                            );
+                        }
+                        wordEntries.add(new WordEntry(word, hint));
+                    }
+
+                    difficultyMap.put(difficulty, wordEntries);
                 }
 
-                difficultyMap.put(difficulty, wordEntries);
+                result.put(category, difficultyMap);
             }
 
-            result.put(category, difficultyMap);
+            return result;
+        } catch (Exception e){
+            throw new RuntimeException("Ошибка разбора YAML данных: " + e.getMessage(), e);
         }
-
-        return result;
     }
 }
