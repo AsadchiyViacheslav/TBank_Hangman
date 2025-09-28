@@ -1,5 +1,8 @@
 package academy.models;
 
+import lombok.Getter;
+
+@Getter
 public enum Difficulty {
     EASY(8),
     MEDIUM(6),
@@ -11,8 +14,5 @@ public enum Difficulty {
         this.attempts = attempts;
     }
 
-    public int getAttempts() {
-        return attempts;
-    }
 }
 
