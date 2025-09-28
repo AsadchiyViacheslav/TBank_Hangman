@@ -139,8 +139,4 @@ public class HangmanState {
         int stageIndex = Math.min(mistakes + gap, HANGMAN_STAGES.length - 1);
         return HANGMAN_STAGES[stageIndex];
     }
-
-    public static boolean isGameOver(int mistakes, int maxAttempts) {
-        return mistakes >= maxAttempts;
-    }
 }
