@@ -67,35 +67,38 @@ public class Application implements Runnable {
         System.out.println("=================ДОБРО ПОЖАЛОВАТЬ В ИГРУ 'ВИСЕЛИЦА'=================");
 
         try (Scanner scanner = new Scanner(System.in)) {
-            WordsLoader wordsLoader = new WordsLoader();
-            Map<Category, Map<Difficulty, List<WordEntry>>> wordsData = wordsLoader.loadWords();
-            WordSelector wordSelector = new WordSelector(wordsData);
-
-            DifficultySelector difficultySelector = new DifficultySelector(scanner);
-            CategorySelector categorySelector = new CategorySelector(scanner);
-
-            Difficulty selectedDifficulty = difficultySelector.choose();
-            if (selectedDifficulty == null) {
-                selectedDifficulty = wordSelector.selectRandomDifficulty();
-            }
-
-            Category selectedCategory = categorySelector.choose();
-            if (selectedCategory == null) {
-                selectedCategory = wordSelector.selectRandomCategory();
-            }
-
-            System.out.println("Выбранные сложность и категория: " + selectedDifficulty + " " + selectedCategory);
-
-            WordEntry selectedWord = wordSelector.selectWord(selectedCategory, selectedDifficulty);
-            int maxAttempts = selectedDifficulty.getAttempts();
-
-            GameSession gameSession = new GameSession(selectedWord, maxAttempts);
+            GameSession gameSession = createInteractiveGameSession(scanner);
             InteractiveUI ui = new InteractiveUI();
-
             ui.startGame(gameSession);
         } catch (Exception e) {
             log.error("Ошибка запуска интерактивного режима", e);
             System.err.println("Произошла ошибка при запуске игры в интерактивном режиме: " + e.getMessage());
         }
+    }
+
+    private GameSession createInteractiveGameSession(Scanner scanner) {
+        WordsLoader wordsLoader = new WordsLoader();
+        Map<Category, Map<Difficulty, List<WordEntry>>> wordsData = wordsLoader.loadWords();
+        WordSelector wordSelector = new WordSelector(wordsData);
+
+        DifficultySelector difficultySelector = new DifficultySelector(scanner);
+        CategorySelector categorySelector = new CategorySelector(scanner);
+
+        Difficulty selectedDifficulty = difficultySelector.choose();
+        if (selectedDifficulty == null) {
+            selectedDifficulty = wordSelector.selectRandomDifficulty();
+        }
+
+        Category selectedCategory = categorySelector.choose();
+        if (selectedCategory == null) {
+            selectedCategory = wordSelector.selectRandomCategory();
+        }
+
+        System.out.println("Выбранные сложность и категория: " + selectedDifficulty + " " + selectedCategory);
+
+        WordEntry selectedWord = wordSelector.selectWord(selectedCategory, selectedDifficulty);
+        int maxAttempts = selectedDifficulty.getAttempts();
+
+        return new GameSession(selectedWord, maxAttempts);
     }
 }
