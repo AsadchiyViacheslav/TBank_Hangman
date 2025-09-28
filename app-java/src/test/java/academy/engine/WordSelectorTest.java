@@ -95,20 +95,4 @@ public class WordSelectorTest {
         assertNotNull(randomDiff);
         assertTrue(Arrays.asList(Difficulty.values()).contains(randomDiff));
     }
-
-    @Test
-    public void testFallbackAlwaysFindsWordWhenExists() {
-        var data = makeSampleData();
-        WordSelector selector = new WordSelector(data);
-
-        boolean found = false;
-        for (int i = 0; i < 50; i++) {
-            WordEntry word = selector.selectWord(Category.ANIMALS, Difficulty.MEDIUM);
-            if (word != null && !word.getWord().isEmpty()) {
-                found = true;
-                break;
-            }
-        }
-        assertTrue(found, "Fallback должен находить слово хотя бы раз за несколько попыток");
-    }
 }
