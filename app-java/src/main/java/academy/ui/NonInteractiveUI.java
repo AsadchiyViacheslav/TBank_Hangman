@@ -28,7 +28,13 @@ public class NonInteractiveUI implements UI {
 
     public static void runTest(String targetWord, String testInput) {
         WordEntry wordEntry = new WordEntry(targetWord, "-");
-        GameSession gameSession = new GameSession(wordEntry, 10); // Достаточно попыток для теста
+
+        int uniqueLetters = (int) targetWord.toLowerCase()
+            .chars()
+            .distinct()
+            .count();
+
+        GameSession gameSession = new GameSession(wordEntry, uniqueLetters);
         NonInteractiveUI ui = new NonInteractiveUI(testInput);
         ui.startGame(gameSession);
     }
