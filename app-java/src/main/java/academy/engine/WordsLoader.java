@@ -15,6 +15,9 @@ public class WordsLoader {
     private static final ObjectMapper YAML_MAPPER = new ObjectMapper(new YAMLFactory());
     private static final String WORDS_FILE = "/words.yml";
 
+    private static final String WORD_KEY = "word";
+    private static final String HINT_KEY = "hint";
+
     public Map<Category, Map<Difficulty, List<WordEntry>>> loadWords() {
         try (InputStream inputStream = getClass().getResourceAsStream(WORDS_FILE)) {
             if (inputStream == null) {
@@ -43,11 +46,11 @@ public class WordsLoader {
                     List<WordEntry> wordEntries = new ArrayList<>();
 
                     for (Map<String, String> wordData : wordsList) {
-                        String word = wordData.get("word");
-                        String hint = wordData.get("hint");
+                        String word = wordData.get(WORD_KEY);
+                        String hint = wordData.get(HINT_KEY);
                         if (word == null || hint == null) {
                             throw new IllegalArgumentException(
-                                "Некорректный формат YAML: отсутствует 'word' или 'hint' для "
+                                "Некорректный формат YAML: отсутствует '" + WORD_KEY + "' или '" + HINT_KEY + "' для "
                                     + category + "/" + difficulty
                             );
                         }
