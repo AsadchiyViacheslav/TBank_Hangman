@@ -6,6 +6,7 @@ import java.util.Scanner;
 
 public class DifficultySelector {
     private final Scanner scanner;
+    private static final int INDEX_OFFSET = 1; // сдвиг индекса для отображения пользователю
 
     public DifficultySelector(Scanner scanner) {
         this.scanner = scanner;
@@ -15,7 +16,7 @@ public class DifficultySelector {
         System.out.println("Выберите сложность (нажмите Enter для случайной):");
         Difficulty[] difficulties = Difficulty.values();
         for (int i = 0; i < difficulties.length; i++) {
-            System.out.printf(" %d - %s%n", i + 1, difficulties[i].name());
+            System.out.printf(" %d - %s%n", i + INDEX_OFFSET, difficulties[i].name());
         }
         System.out.print("Ваш выбор: ");
         String input = scanner.nextLine().trim();
@@ -27,7 +28,7 @@ public class DifficultySelector {
         try {
             int choice = Integer.parseInt(input);
             if (choice >= 1 && choice <= difficulties.length) {
-                return difficulties[choice - 1];
+                return difficulties[choice - INDEX_OFFSET];
             }
         } catch (NumberFormatException ignored) {}
 
