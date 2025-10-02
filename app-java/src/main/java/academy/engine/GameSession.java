@@ -9,6 +9,8 @@ import java.util.Set;
 
 @Getter
 public class GameSession {
+    private static final char PLACEHOLDER = '*';
+
     private final WordEntry answer;
     private final Set<Character> guessedLetters;
     private final int maxAttempts;
@@ -49,7 +51,7 @@ public class GameSession {
             if (guessedLetters.contains(c)) {
                 result.append(c);
             } else {
-                result.append('*');
+                result.append(PLACEHOLDER);
             }
         }
         return result.toString();
