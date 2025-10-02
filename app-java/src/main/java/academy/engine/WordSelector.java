@@ -11,6 +11,8 @@ import java.util.Random;
 
 @RequiredArgsConstructor
 public class WordSelector {
+    private static final int MAX_RANDOM_TRIES = 10; // 10 попыток на выбор слова случайно
+
     private final Map<Category, Map<Difficulty, List<WordEntry>>> wordsData;
     private final Random random = new Random();
 
@@ -20,9 +22,9 @@ public class WordSelector {
             return words.get(random.nextInt(words.size()));
         }
 
-        // 10 попыток на выбор слова случайно
+        //выбор слова случайно
         int tries = 0;
-        while (tries < 10) {
+        while (tries < MAX_RANDOM_TRIES) {
             Category randomCategory = selectRandomCategory();
             Difficulty randomDifficulty = selectRandomDifficulty();
             if (hasWords(randomCategory, randomDifficulty)) {
